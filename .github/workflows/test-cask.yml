@@ -12,8 +12,34 @@ on:
 permissions: {}
 
 jobs:
+  targets:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      runners: ${{ steps.select.outputs.runners }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Select Macs supported by the published DMG
+        id: select
+        shell: bash
+        run: |
+          runners="$(jq -ce '.architectures | map(
+            if . == "arm64" then "macos-15"
+            elif . == "x86_64" then "macos-15-intel"
+            else error("Unsupported architecture") end
+          )' feishu-memo.json)"
+          echo "runners=$runners" >> "$GITHUB_OUTPUT"
+
   install:
-    runs-on: macos-15
+    needs: targets
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON(needs.targets.outputs.runners) }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
       - name: Install from the public tap
@@ -24,6 +50,7 @@ jobs:
         run: |
           app=/Applications/FeishuMemo.app
           test -x "$app/Contents/MacOS/FeishuMemo"
+          lipo "$app/Contents/MacOS/FeishuMemo" -verify_arch "$(uname -m)"
           codesign --verify --deep --strict "$app"
           tap="$(brew --repository zikai311/tap)"
           expected="$(jq -er .version "$tap/feishu-memo.json")"
