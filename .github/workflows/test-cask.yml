@@ -1,0 +1,37 @@
+name: Test Feishu Memo cask
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - Casks/feishu-memo.rb
+      - feishu-memo.json
+      - .github/workflows/test-cask.yml
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  install:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - name: Install from the public tap
+        run: brew install --cask zikai311/tap/feishu-memo
+
+      - name: Verify the installed app
+        shell: bash
+        run: |
+          app=/Applications/FeishuMemo.app
+          test -x "$app/Contents/MacOS/FeishuMemo"
+          codesign --verify --deep --strict "$app"
+          tap="$(brew --repository zikai311/tap)"
+          expected="$(jq -er .version "$tap/feishu-memo.json")"
+          actual="$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")"
+          echo "Installed Feishu Memo $actual"
+          test "$actual" = "$expected"
+
+      - name: Verify uninstall
+        run: |
+          brew uninstall --cask zikai311/tap/feishu-memo
+          test ! -e /Applications/FeishuMemo.app
