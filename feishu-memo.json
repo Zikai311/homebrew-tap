@@ -1,0 +1,8 @@
+{
+  "version": "2.8.0",
+  "sha256": "6b8d37f224b6edcb44ccdefe2895e367a1c38dc8c991c90a1f7a466b1a7f0921",
+  "architectures": [
+    "arm64",
+    "x86_64"
+  ]
+}
