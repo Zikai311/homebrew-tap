@@ -1,6 +1,6 @@
 {
-  "version": "2.8.0",
-  "sha256": "6b8d37f224b6edcb44ccdefe2895e367a1c38dc8c991c90a1f7a466b1a7f0921",
+  "version": "2.9.0",
+  "sha256": "6c490aeb1a0d80b7c4062778a3476f34b14d38d2a1d5d8503eb4f755d8434600",
   "architectures": [
     "arm64",
     "x86_64"
